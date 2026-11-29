@@ -34,6 +34,7 @@ Alamat API diatur di `.env`:
 | Variabel | Bawaan | Keterangan |
 |---|---|---|
 | `EXPO_PUBLIC_API_BASE_URL` | `https://donorkita.stei.site/api` | Gateway DonorKita. Untuk uji di LAN STB: `http://192.168.137.96:8081/api` |
+| `EXPO_PUBLIC_INTEGRATION_BASE_URL` | `https://donorkita-integration.vercel.app` | Layanan Integrasi (Tugas 3) |
 | `EXPO_PUBLIC_POLL_MS` | `7000` | Interval polling layar live (5–10 detik) |
 
 Setelah mengubah `.env`, jalankan ulang `npx expo start -c` agar nilainya ikut di-bundle.
@@ -109,9 +110,20 @@ Hook [`src/lib/useLive.js`](src/lib/useLive.js) mengikuti AGENTS.md bagian 7:
 - Polling berhenti saat layar tidak fokus atau aplikasi masuk latar belakang, dan berjalan lagi saat aplikasi aktif. Tidak memakai SSE.
 - Setiap layar live menampilkan **Diperbarui HH:MM:SS**, chip **MOCK** bila `meta.source === "mock"`, dan banner peringatan bila `meta.stale === true`.
 
-### Kelompok lain
+### Kelompok lain (Layanan Integrasi)
 
-Integrasi dengan KotaSiaga dan JelajahLokal (Tugas 3) dilakukan lewat layanan integrasi DonorKita yang berjalan di luar STB, sehingga API key kelompok lain tidak ikut tersimpan di APK. Fungsi pemanggilnya ditambahkan di bagian akhir `ApiService.js`.
+Data kelompok lain masuk lewat **Layanan Integrasi DonorKita** (Tugas 3, di Vercel, di luar STB), dipanggil dari
+grup `integration` di `ApiService.js` dengan token login DonorKita. API key KotaSiaga dan JelajahLokal disimpan di
+layanan integrasi, bukan di APK.
+
+| Fungsi | Endpoint layanan integrasi | Data |
+|---|---|---|
+| `integration.eventTrip(id, from)` | `GET /donation-events/{id}/trip` | Risiko & cuaca (KotaSiaga), rute aman (KotaSiaga), destinasi sekitar (JelajahLokal), saran perjalanan |
+| `integration.invitationTrip(id, from)` | `GET /invitations/{id}/trip` | Sama, untuk undangan donor |
+| `integration.eventsNearby(lat, lon, r)` | `GET /donation-events/nearby` | Kegiatan donor + risiko lokasi |
+
+Hasilnya tampil sebagai kartu **Perjalanan ke lokasi** di detail kegiatan dan detail undangan. Titik asal rute
+adalah lokasi di profil pendonor. Alamat layanan diatur lewat `EXPO_PUBLIC_INTEGRATION_BASE_URL`.
 
 ## Pengujian
 

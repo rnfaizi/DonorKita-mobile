@@ -64,3 +64,20 @@ it('kesalahan jaringan menjadi network_error', async () => {
   fetch.mockReturnValueOnce(Promise.reject(new TypeError('Network request failed')));
   await expect(Api.stock.list({})).rejects.toMatchObject({ code: 'network_error', status: 0 });
 });
+
+it('memanggil layanan integrasi dengan base URL sendiri dan token DonorKita', async () => {
+  await Api.tokens.save('A1', 'R1');
+  fetch.mockReturnValueOnce(json(200, { data: { advice: { level: 'go' } }, meta: { source: 'live', stale: false } }));
+  const r = await Api.integration.eventTrip('evt_1', { lat: -6.93, lon: 107.6 });
+  expect(r.data.advice.level).toBe('go');
+  const [url, init] = fetch.mock.calls[0];
+  expect(url).toBe('https://donorkita-integration.vercel.app/donation-events/evt_1/trip?from_lat=-6.93&from_lon=107.6');
+  expect(init.headers.Authorization).toBe('Bearer A1');
+});
+
+it('undangan tanpa titik asal tidak mengirim from_lat/from_lon', async () => {
+  await Api.tokens.save('A1', 'R1');
+  fetch.mockReturnValueOnce(json(200, { data: {}, meta: {} }));
+  await Api.integration.invitationTrip('inv_3', null);
+  expect(fetch.mock.calls[0][0]).toBe('https://donorkita-integration.vercel.app/invitations/inv_3/trip');
+});

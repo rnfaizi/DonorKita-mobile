@@ -3,6 +3,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import TripCard, { loadTrip, originFor, useTrip } from '../../components/TripCard';
 import { Badge, Banner, Button, Card, ErrorBanner, LiveStatus, Loading, Muted, Row, Screen, Section } from '../../components/ui';
 import * as Api from '../../lib/ApiService';
 import { useAuth } from '../../lib/auth';
@@ -26,6 +27,8 @@ export default function EventDetail() {
   const { user } = useAuth();
   const isDonor = user.role === 'donor';
   const live = useLive(() => loadEvent(id, isDonor), [id, isDonor]);
+  const trip = useTrip(async () => loadTrip((from) => Api.integration.eventTrip(id, from), await originFor(Api, isDonor)),
+    [id, isDonor]);
   const [slot, setSlot] = useState(null);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState(null);
@@ -74,6 +77,7 @@ export default function EventDetail() {
             onPress={() => run(() => Api.events.cancelReservation(mine.id))} />
         </Card>
       ) : null}
+      <TripCard trip={trip} hasOrigin={Boolean(trip.data && trip.data.hasOrigin)} />
       <Section>Slot per jam</Section>
       {!isDonor ? <Banner tone="info" text="Pemesanan slot hanya untuk akun pendonor." /> : null}
       <View style={s.grid}>

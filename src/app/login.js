@@ -4,6 +4,7 @@ import { KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-na
 
 import { Button, Card, ErrorBanner, Field, Muted, Screen } from '../components/ui';
 import { useAuth } from '../lib/auth';
+import { API_BASE_URL } from '../lib/config';
 import { colors } from '../lib/theme';
 import { isValid, validateLogin } from '../lib/validation';
 
@@ -64,6 +65,7 @@ export default function Login() {
             ))}
           </View>
         </Card>
+        <Muted style={{ textAlign: 'center' }}>Server: {API_BASE_URL}</Muted>
       </Screen>
     </KeyboardAvoidingView>
   );

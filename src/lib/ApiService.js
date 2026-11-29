@@ -4,7 +4,7 @@
 // - Bila access token kedaluwarsa (401 invalid_token), refresh sekali lalu ulangi permintaan.
 import * as SecureStore from 'expo-secure-store';
 
-import { API_BASE_URL, REQUEST_TIMEOUT_MS } from './config';
+import { API_BASE_URL, INTEGRATION_BASE_URL, INTEGRATION_TIMEOUT_MS, REQUEST_TIMEOUT_MS } from './config';
 
 const ACCESS_KEY = 'dk_access_token';
 const REFRESH_KEY = 'dk_refresh_token';
@@ -54,23 +54,24 @@ function requestId() {
   return Math.random().toString(16).slice(2) + Date.now().toString(16);
 }
 
-function buildUrl(path, params) {
+function buildUrl(path, params, base = API_BASE_URL) {
   const query = Object.entries(params || {})
     .filter(([, v]) => v !== undefined && v !== null && v !== '')
     .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
     .join('&');
-  return `${API_BASE_URL}${path}${query ? `?${query}` : ''}`;
+  return `${base}${path}${query ? `?${query}` : ''}`;
 }
 
-async function rawRequest(method, path, { body, params, auth = true } = {}) {
+async function rawRequest(method, path, { body, params, auth = true, base = API_BASE_URL,
+  timeoutMs = REQUEST_TIMEOUT_MS } = {}) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   const headers = { Accept: 'application/json', 'X-Request-ID': requestId() };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (auth && accessToken) headers.Authorization = `Bearer ${accessToken}`;
   let res;
   try {
-    res = await fetch(buildUrl(path, params), {
+    res = await fetch(buildUrl(path, params, base), {
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -208,7 +209,19 @@ export const changes = {
   since: (seq) => get('/changes', { since: seq, limit: 1 }),
 };
 
-// ---------- Kelompok lain (Tugas 3) ----------
-// Integrasi dengan KotaSiaga (rute aman, risiko, cuaca) dan JelajahLokal (destinasi) dilakukan lewat
-// layanan integrasi DonorKita di luar STB, sehingga API key kelompok lain tidak tersimpan di APK.
-// Fungsi pemanggilnya ditambahkan di sini setelah layanan integrasi tersedia.
+// ---------- Layanan Integrasi (Tugas 3): DonorKita × KotaSiaga × JelajahLokal ----------
+// Aplikasi tidak memanggil API kelompok lain langsung. Layanan integrasi (di luar STB) memegang API key
+// KotaSiaga dan JelajahLokal, sehingga key mereka tidak ikut tersimpan di APK. Token login DonorKita diteruskan.
+const viaIntegration = (path, params) => request('GET', path, {
+  params, base: INTEGRATION_BASE_URL, timeoutMs: INTEGRATION_TIMEOUT_MS,
+});
+const fromParams = (from) => (from ? { from_lat: from.lat, from_lon: from.lon } : {});
+
+export const integration = {
+  // Kegiatan donor terdekat + tingkat risiko dan cuaca KotaSiaga di tiap lokasi.
+  eventsNearby: (lat, lon, radiusM) => viaIntegration('/donation-events/nearby', { lat, lon, radius_m: radiusM }),
+  // Kondisi lokasi + rute aman KotaSiaga + destinasi JelajahLokal di sekitar kegiatan donor.
+  eventTrip: (eventId, from) => viaIntegration(`/donation-events/${eventId}/trip`, fromParams(from)),
+  // Sama seperti eventTrip, untuk undangan darurat milik pendonor.
+  invitationTrip: (invitationId, from) => viaIntegration(`/invitations/${invitationId}/trip`, fromParams(from)),
+};

@@ -53,3 +53,10 @@ export function groupKeyLabel(key) {
   const [type, rhesus] = String(key).split('_');
   return bloodLabel(type, rhesus);
 }
+
+// Layanan integrasi: istilah KotaSiaga (risk_level, kondisi cuaca) dan JelajahLokal (kategori destinasi).
+export const RISK_LABEL = { safe: { label: 'Aman', tone: 'ok' }, caution: { label: 'Waspada', tone: 'warn' },
+  danger: { label: 'Bahaya', tone: 'bad' } };
+export const WEATHER_LABEL = { clear: 'Cerah', cloudy: 'Berawan', rain: 'Hujan', heavy_rain: 'Hujan lebat',
+  storm: 'Badai' };
+export const ADVICE_TONE = { go: 'ok', caution: 'warn', avoid: 'bad', unknown: 'muted' };

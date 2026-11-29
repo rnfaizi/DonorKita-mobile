@@ -3,6 +3,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import TripCard, { loadTrip, originFor, useTrip } from '../../components/TripCard';
 import { Badge, Button, Card, ErrorBanner, LiveStatus, Loading, Muted, Row, Screen } from '../../components/ui';
 import * as Api from '../../lib/ApiService';
 import { dateTime, distance, relative } from '../../lib/format';
@@ -13,6 +14,8 @@ import { useLive } from '../../lib/useLive';
 export default function InvitationDetail() {
   const { id } = useLocalSearchParams();
   const live = useLive(() => Api.invitations.get(id), [id]);
+  const trip = useTrip(async () => loadTrip((from) => Api.integration.invitationTrip(id, from), await originFor(Api, true)),
+    [id]);
   const [busy, setBusy] = useState(null);
   const [actionError, setActionError] = useState(null);
   const i = live.data;
@@ -65,6 +68,7 @@ export default function InvitationDetail() {
           <Muted>Identitas pasien tidak ditampilkan kepada pendonor.</Muted>
         </View>
       ) : null}
+      <TripCard trip={trip} hasOrigin={Boolean(trip.data && trip.data.hasOrigin)} />
     </Screen>
   );
 }
