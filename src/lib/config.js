@@ -4,7 +4,7 @@ export const API_BASE_URL = (process.env.EXPO_PUBLIC_API_BASE_URL || 'https://do
 
 // Layanan Integrasi DonorKita (Tugas 3, di luar STB): menggabungkan KotaSiaga dan JelajahLokal.
 export const INTEGRATION_BASE_URL = (process.env.EXPO_PUBLIC_INTEGRATION_BASE_URL
-  || 'https://donorkita-integration.vercel.app').replace(/\/+$/, '');
+  || 'https://donor-kita.vercel.app').replace(/\/+$/, '');
 // Layanan integrasi memanggil tiga layanan lain (masing-masing timeout 5 detik + satu kali ulang).
 export const INTEGRATION_TIMEOUT_MS = 30000;
 

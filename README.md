@@ -34,7 +34,7 @@ Alamat API diatur di `.env`:
 | Variabel | Bawaan | Keterangan |
 |---|---|---|
 | `EXPO_PUBLIC_API_BASE_URL` | `https://donorkita.stei.site/api` | Gateway DonorKita. Untuk uji di LAN STB: `http://192.168.137.96:8081/api` |
-| `EXPO_PUBLIC_INTEGRATION_BASE_URL` | `https://donorkita-integration.vercel.app` | Layanan Integrasi (Tugas 3) |
+| `EXPO_PUBLIC_INTEGRATION_BASE_URL` | `https://donor-kita.vercel.app` | Layanan Integrasi (Tugas 3) |
 | `EXPO_PUBLIC_POLL_MS` | `7000` | Interval polling layar live (5–10 detik) |
 
 Setelah mengubah `.env`, jalankan ulang `npx expo start -c` agar nilainya ikut di-bundle.
