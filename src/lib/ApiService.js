@@ -224,4 +224,6 @@ export const integration = {
   eventTrip: (eventId, from) => viaIntegration(`/donation-events/${eventId}/trip`, fromParams(from)),
   // Sama seperti eventTrip, untuk undangan darurat milik pendonor.
   invitationTrip: (invitationId, from) => viaIntegration(`/invitations/${invitationId}/trip`, fromParams(from)),
+  // Destinasi wisata JelajahLokal di sekitar titik, untuk lapisan peta Jadwal.
+  destinationsNearby: (lat, lon, radiusM, limit = 10) => viaIntegration('/destinations/nearby', { lat, lon, radius_m: radiusM, limit }),
 };

@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, T
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { clock } from '../lib/format';
+import PressableScale from './PressableScale';
 import { colors, tone as tones } from '../lib/theme';
 
 export function Screen({ children, onRefresh, refreshing = false, scroll = true, edges = ['left', 'right'] }) {
@@ -20,9 +21,13 @@ export function Screen({ children, onRefresh, refreshing = false, scroll = true,
   );
 }
 
-export function Card({ children, style, onPress }) {
-  const body = <View style={[s.card, style]}>{children}</View>;
-  return onPress ? <Pressable onPress={onPress} style={({ pressed }) => pressed && { opacity: 0.7 }}>{body}</Pressable> : body;
+export function Card({ children, style, onPress, accessibilityLabel }) {
+  if (!onPress) return <View style={[s.card, style]}>{children}</View>;
+  return (
+    <PressableScale onPress={onPress} style={[s.card, style]} accessibilityLabel={accessibilityLabel}>
+      {children}
+    </PressableScale>
+  );
 }
 
 export function Title({ children }) {
@@ -33,8 +38,8 @@ export function Section({ children }) {
   return <Text style={s.section}>{children}</Text>;
 }
 
-export function Muted({ children, style }) {
-  return <Text style={[s.muted, style]}>{children}</Text>;
+export function Muted({ children, style, ...props }) {
+  return <Text style={[s.muted, style]} {...props}>{children}</Text>;
 }
 
 export function Row({ children, style }) {

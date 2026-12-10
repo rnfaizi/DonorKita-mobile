@@ -24,3 +24,12 @@ export const tone = {
   info: { fg: colors.info, bg: colors.infoSoft },
   muted: { fg: colors.muted, bg: '#F3F4F6' },
 };
+
+// Ritme jarak 4/8 dp dan radius (ui-ux-pro-max: "8dp spacing rhythm", tingkatan 16/24/32).
+export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 };
+export const radius = { sm: 8, md: 12, lg: 16, pill: 999 };
+
+// Warna risiko KotaSiaga. Di peta selalu disertai legenda berteks, di daftar disertai ikon dan label
+// (ui-ux-pro-max: jangan menyampaikan informasi hanya lewat warna).
+export const riskColor = { safe: colors.ok, caution: colors.warn, danger: colors.bad, unknown: colors.muted };
+export const riskIcon = { safe: 'shield-checkmark', caution: 'warning', danger: 'alert-circle', unknown: 'help-circle' };
