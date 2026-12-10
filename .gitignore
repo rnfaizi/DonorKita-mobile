@@ -42,3 +42,8 @@ yarn-error.*
 
 # konfigurasi lokal (alamat server)
 .env
+
+.agents/
+.claude/skills/
+skills-lock.json
+skills-lock.json.lock

@@ -35,6 +35,16 @@
       ]
     ],
     "scheme": "donorkita",
-    "primaryColor": "#8B1E2D"
+    "primaryColor": "#8B1E2D",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "b1935dab-f9ee-4c85-a8b0-dfe6c2965ed3"
+      }
+    }
   }
 }
