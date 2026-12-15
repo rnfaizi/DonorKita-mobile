@@ -1,7 +1,6 @@
 // Navigasi akar: Stack. Layar login/daftar hanya bisa dibuka saat belum masuk; tab utama dan layar
 // detail hanya saat sudah masuk (Stack.Protected memindahkan pengguna secara otomatis).
-import { useEffect, useRef, useState } from 'react';
-import { Animated } from 'react-native';
+import { useEffect, useState } from 'react';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -11,40 +10,38 @@ import AppSplash from '../components/AppSplash';
 import { Loading } from '../components/ui';
 import { AuthProvider, useAuth } from '../lib/auth';
 import { colors } from '../lib/theme';
-import { useReducedMotion } from '../lib/useReducedMotion';
 
 // Tahan splash native sampai splash di dalam aplikasi sudah tergambar.
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 const MIN_SPLASH_MS = 1200;
 
-// Menampilkan AppSplash di atas navigator sampai sesi selesai dimuat (minimal MIN_SPLASH_MS),
-// lalu memudar. Dengan Kurangi Gerakan aktif, splash langsung hilang tanpa animasi.
-function SplashGate() {
+// Selama sesi dimuat (minimal MIN_SPLASH_MS) yang dirender hanya AppSplash layar penuh; navigator
+// baru dipasang sesudahnya. Splash sengaja tidak dibuat sebagai lapisan di atas Stack karena layar
+// native Stack bisa tergambar di atas lapisan itu (bug splash terpotong di iOS).
+function Root() {
   const { ready } = useAuth();
-  const reduce = useReducedMotion();
-  const [visible, setVisible] = useState(true);
   const [minDone, setMinDone] = useState(false);
-  const opacity = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
     const t = setTimeout(() => setMinDone(true), MIN_SPLASH_MS);
     return () => clearTimeout(t);
   }, []);
 
-  useEffect(() => {
-    if (!ready || !minDone) return;
-    Animated.timing(opacity, { toValue: 0, duration: reduce ? 0 : 280, useNativeDriver: true })
-      .start(() => setVisible(false));
-  }, [ready, minDone, reduce, opacity]);
-
-  if (!visible) return null;
-  return <AppSplash opacity={opacity} reduceMotion={reduce} onLayout={() => SplashScreen.hideAsync().catch(() => {})} />;
+  if (!ready || !minDone) {
+    return <AppSplash onLayout={() => SplashScreen.hideAsync().catch(() => {})} />;
+  }
+  return (
+    <>
+      <StatusBar style="dark" />
+      <RootNavigator />
+    </>
+  );
 }
 
 function RootNavigator() {
   const { user, ready } = useAuth();
-  if (!ready) return <Loading />;
+  if (!ready) return <Loading />; // tidak terjadi lagi karena Root menunggu ready, tetap aman
   const isDonor = user && user.role === 'donor';
   const isRequester = user && ['requester', 'staff', 'admin'].includes(user.role);
   const isStaff = user && ['staff', 'admin'].includes(user.role);
@@ -86,9 +83,7 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <AuthProvider>
-        <StatusBar style="dark" />
-        <RootNavigator />
-        <SplashGate />
+        <Root />
       </AuthProvider>
     </SafeAreaProvider>
   );

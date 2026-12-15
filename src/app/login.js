@@ -1,6 +1,6 @@
 import { Link } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-native';
 
 import { Button, Card, ErrorBanner, Field, Muted, Screen } from '../components/ui';
 import { useAuth } from '../lib/auth';
@@ -41,7 +41,7 @@ export default function Login() {
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Screen edges={['top', 'left', 'right']}>
         <View style={s.hero}>
-          <Text style={s.drop}>🩸</Text>
+          <Image source={require('../../assets/icon.png')} style={s.logo} accessibilityLabel="Logo DonorKita" />
           <Text style={s.brand}>DonorKita</Text>
           <Muted style={{ textAlign: 'center' }}>Mempertemukan kebutuhan darah dengan pendonor terdekat</Muted>
         </View>
@@ -73,7 +73,8 @@ export default function Login() {
 
 const s = StyleSheet.create({
   hero: { alignItems: 'center', marginTop: 32, marginBottom: 24, gap: 4 },
-  drop: { fontSize: 48 },
+  // Logo sama dengan ikon aplikasi: tetesan putih bertanda tambah di atas merah marun.
+  logo: { width: 72, height: 72, borderRadius: 18, marginBottom: 8 },
   brand: { fontSize: 30, fontWeight: '800', color: colors.primary },
   demoTitle: { fontWeight: '600', color: colors.navy, marginBottom: 8 },
   demoRow: { flexDirection: 'row', gap: 8 },
