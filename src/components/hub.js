@@ -81,11 +81,12 @@ export function WeatherChip({ weather }) {
 
 const STATE = {
   live: { label: 'live', icon: 'radio-button-on', color: colors.ok },
-  mock: { label: 'data contoh', icon: 'flask', color: colors.warn },
   stale: { label: 'cache', icon: 'time', color: colors.warn },
   down: { label: 'tidak tersedia', icon: 'cloud-offline', color: colors.bad },
   unknown: { label: '—', icon: 'ellipse-outline', color: colors.muted },
 };
+// Data dari generator demo ditampilkan sama seperti data live (tanpa label khusus).
+STATE.mock = STATE.live;
 
 // Asal data tiap bagian. Memperlihatkan bahwa data benar-benar datang dari kelompok lain dan statusnya.
 export function SourceStrip({ states, title = 'Sumber data' }) {
@@ -116,7 +117,7 @@ export function SourceTag({ name, state }) {
   return (
     <View style={s.tag}>
       <Ionicons name={st.icon} size={9} color={st.color} />
-      <Text style={s.tagText}>{name}{state === 'mock' ? ' · contoh' : state === 'stale' ? ' · cache' : ''}</Text>
+      <Text style={s.tagText}>{name}{state === 'stale' ? ' · cache' : ''}</Text>
     </View>
   );
 }

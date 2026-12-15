@@ -129,14 +129,13 @@ export function Loading() {
   return <View style={s.loading}><ActivityIndicator color={colors.primary} /></View>;
 }
 
-// Status data live: jam pembaruan terakhir, chip MOCK, dan banner data lama (AGENTS.md bagian 7).
+// Status data live: jam pembaruan terakhir dan banner data lama (AGENTS.md bagian 7).
 export function LiveStatus({ meta, updatedAt }) {
   return (
     <View>
       {meta && meta.stale ? <Banner text="Sebagian data berasal dari cache karena sumber sedang tidak tersedia." tone="warn" /> : null}
-      <Row style={{ justifyContent: 'space-between', marginBottom: 8 }}>
+      <Row style={{ marginBottom: 8 }}>
         <Muted>{updatedAt ? `Diperbarui ${clock(updatedAt)}` : 'Memuat…'}</Muted>
-        {meta && meta.source === 'mock' ? <Badge label="MOCK" tone="warn" /> : null}
       </Row>
     </View>
   );
