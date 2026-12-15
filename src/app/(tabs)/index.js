@@ -53,7 +53,9 @@ export default function Home() {
   const { user } = useAuth();
   const live = useLive(() => loadHome(user.role), [user.role]);
   const d = live.data;
-  const first = (user.name || '').split(' ')[0];
+  // Pendonor disapa dengan nama tampilan di profil pendonor (bisa diubah di Akun), selain itu nama akun.
+  const displayName = (d && d.profile && d.profile.display_name) || user.name || '';
+  const first = displayName.trim().split(/\s+/)[0];
   return (
     <Screen onRefresh={live.refresh}>
       {d && user.role === 'donor' ? <DonorHome d={d} first={first} live={live} /> : null}
